@@ -20,7 +20,11 @@
     "migrate": "tsx src/scripts/payloadBin.ts migrate",
     "migrate:create": "tsx src/scripts/payloadBin.ts migrate:create",
     "migrate:status": "tsx src/scripts/payloadBin.ts migrate:status",
-    "migrate:down": "tsx src/scripts/payloadBin.ts migrate:down"
+    "migrate:down": "tsx src/scripts/payloadBin.ts migrate:down",
+    "match:media": "tsx src/scripts/matchMedia.ts",
+    "taxonomy:build": "tsx src/scripts/buildTaxonomy.ts",
+    "media:match": "tsx src/scripts/mediaMapped.ts match",
+    "media:apply": "tsx src/scripts/mediaMapped.ts apply"
   },
   "dependencies": {
     "@next/env": "15.5.19",

@@ -1,5 +1,6 @@
 import type { Payload, Where } from 'payload'
 
+import { loadMediaUrls, relId } from '../../lib/media'
 import type { Category } from '../../payload-types'
 import { aliasKey } from '../rules/text'
 import type { SearchService } from './SearchService'
@@ -422,6 +423,7 @@ export class PostgresSearchService implements SearchService {
             popularity: true,
             displayOrder: true,
             createdAt: true,
+            primaryImage: true,
           },
         }),
         this.payload.find({ collection: 'units', limit: 50, pagination: false, depth: 0 }),
@@ -531,6 +533,11 @@ export class PostgresSearchService implements SearchService {
 
       const total = items.length
       const slice = items.slice((page - 1) * pageSize, page * pageSize)
+      const media = await loadMediaUrls(
+        this.payload,
+        slice.map((i) => relId(i.doc.primaryImage)),
+        query.locale,
+      )
       const hits: SearchHit[] = slice.map((i) => ({
         id: String(i.doc.id),
         slug: i.doc.slug ?? '',
@@ -542,7 +549,7 @@ export class PostgresSearchService implements SearchService {
         stockStatus: i.a.stock,
         inStock: i.a.stock !== 'out_of_stock',
         unit: i.unit,
-        primaryImageUrl: null,
+        primaryImageUrl: media.get(relId(i.doc.primaryImage) ?? -1)?.card ?? null,
         variationCount: i.a.count,
         variations: [...i.a.list]
           .sort(

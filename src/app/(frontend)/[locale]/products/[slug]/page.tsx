@@ -20,6 +20,8 @@ interface Props {
   params: Promise<{ locale: string; slug: string }>
 }
 
+const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'https://liderconstruct.md'
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params
   const data = await getProductPageData(slug, toLocale(locale))
@@ -30,6 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       data.seo.metaDescription ||
       `${data.title} — preț, specificații și disponibilitate la LiderConstruct. Livrare în toată Moldova.`,
     alternates: { canonical: `/products/${slug}` },
+    ...(data.images[0] ? { openGraph: { images: [{ url: data.images[0].url, alt: data.title }] } } : {}),
   }
 }
 
@@ -69,6 +72,9 @@ export default async function ProductPage({ params }: Props): Promise<React.JSX.
     name: data.title,
     ...(data.legacyKey ? { sku: data.legacyKey } : {}),
     ...(data.brand ? { brand: { '@type': 'Brand', name: data.brand.name } } : {}),
+    ...(data.images.length
+      ? { image: data.images.map((i) => (i.url.startsWith('http') ? i.url : `${SERVER_URL}${i.url}`)) }
+      : {}),
     ...(data.trail.length ? { category: data.trail.map((t) => t.title).join(' > ') } : {}),
     ...(priced.length
       ? {
@@ -112,7 +118,7 @@ export default async function ProductPage({ params }: Props): Promise<React.JSX.
       />
 
       <div className="mt-4 grid gap-8 md:grid-cols-[minmax(0,400px)_1fr]">
-        <ProductGallery images={[]} title={data.title} />
+        <ProductGallery images={data.images} title={data.title} />
         <BuyPanel
           slug={data.slug}
           title={data.title}

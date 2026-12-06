@@ -89,8 +89,18 @@ before importing the catalog:
 pnpm seed
 ```
 
-Expected result: units, brands, the attribute registry, taxonomy nodes, and the
-approved category aliases are created. Safe to re-run — it upserts.
+Expected result: units, brands, the attribute registry and the category
+taxonomy (from `src/seed/catalog-tree.json`) are created. Safe to re-run — it
+upserts. The taxonomy is generated from the supplier export itself
+(see ADR-0019):
+
+```bash
+pnpm taxonomy:build "/path/to/price-export.ods"   # rewrites src/seed/catalog-tree.json; review the git diff
+```
+
+**Order for a fresh database:** `pnpm migrate` → `pnpm seed` → `pnpm import:catalog <file> full` → `pnpm media:apply …` (below).
+
+**Upgrading a database that already has the OLD taxonomy:** run the same sequence, then `pnpm seed --prune` once at the end. It deletes only old nodes that are not in the new tree, hold no products and have no children.
 
 ---
 
@@ -112,10 +122,29 @@ Modes: `dry_run` (default, safe), `full`, `product_only`, `price_only`,
 categories/brands/units, and writes products + variations. A run snapshot is
 recorded so imports are reversible.
 
-> **Note:** A small number of source categories may be intentionally left
-> pending manual mapping; those products import flagged for review and appear in
-> the admin's validation view. Duplicate base-SKU rows are merged automatically
-> (reported as warnings).
+> **Note:** Each product is placed on the deepest node of its own
+> `Categorie › Subcategorie nivel 1 › nivel 2` path (ADR-0019) — no alias
+> mapping is needed. Duplicate base-SKU rows are merged automatically (reported
+> as warnings). Products without a brand import flagged for review.
+
+### Product images
+
+Images come from the old-site export plus its `mapping.csv` (ADR-0020). Matching
+is by the original product title, never by guesswork; run it read-only first:
+
+```bash
+# 1. Read-only report (writes enrichment-report/, touches nothing):
+pnpm media:match <images-dir> --mapping=<mapping.csv>
+
+# 2. Attach the high-confidence matches (idempotent; keeps images already set):
+pnpm media:apply <images-dir> --mapping=<mapping.csv>
+#    options: --tier=high,medium  --twins=all  --replace  --limit=N  --dry-run
+```
+
+`<images-dir>` is the folder holding the extracted `liderconstruct-images-0N.zip`
+files (all JPGs side by side). Images are uploaded to Payload Media (alt text =
+product title; card/feature sizes generated) and linked as the product's main
+image, extra shots as its gallery. Products are never created by this step.
 
 ### Importing from inside the app container
 
@@ -139,6 +168,8 @@ docker compose exec app pnpm import:catalog /import/price-export.ods full
 | `pnpm generate:types` | Regenerate `src/payload-types.ts` from the schema |
 | `pnpm seed` | Seed reference data (units, brands, attributes, taxonomy) |
 | `pnpm import:catalog <file> [mode]` | Import the supplier catalog |
+| `pnpm taxonomy:build <file>` | Regenerate the category tree JSON from the export |
+| `pnpm media:match` / `media:apply` | Match / attach product images (see above) |
 | `pnpm migrate` / `migrate:status` / `migrate:create` / `migrate:down` | Payload database migrations |
 
 All standalone scripts load environment variables through a shared CLI

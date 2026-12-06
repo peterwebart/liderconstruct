@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
-import approvedAliases from '../../seed/category-aliases.json'
+import catalogTree from '../../seed/catalog-tree.json'
+import { categoryPathKey } from './categoryPath'
 import { aliasKey, computeProductStatus, defaultRulesConfig } from '../rules'
 import { SpreadsheetAdapter } from './adapters/SpreadsheetAdapter'
 import { findDuplicateCandidates } from './deduplicator'
@@ -56,14 +57,22 @@ export function dryRun(filePath: string, format = 'ods'): ImportReport {
   const missing = countMissing(products)
 
   // Apply the Business Rules status engine + approved category aliases.
-  const approvedKeys = new Set((approvedAliases as { supplier: string }[]).map((a) => aliasKey(a.supplier)))
+  const treeKeys = new Set<string>()
+  const walk = (nodes: { title: string; children?: unknown[] }[], prefix: string[]): void => {
+    for (const n of nodes) {
+      const here = [...prefix, n.title]
+      treeKeys.add(categoryPathKey(here))
+      walk((n.children ?? []) as { title: string; children?: unknown[] }[], here)
+    }
+  }
+  walk(catalogTree as { title: string; children?: unknown[] }[], [])
   const statusBreakdown: Record<string, number> = {}
   let needsReviewCount = 0
   let mappedProducts = 0
   const mappedCatSet = new Set<string>()
   const pendingCatSet = new Set<string>()
   for (const p of products) {
-    const categoryMapped = !!p.categorySource && approvedKeys.has(aliasKey(p.categorySource))
+    const categoryMapped = p.categoryPath.length > 0 && treeKeys.has(categoryPathKey(p.categoryPath))
     if (p.categorySource) (categoryMapped ? mappedCatSet : pendingCatSet).add(aliasKey(p.categorySource))
     if (categoryMapped) mappedProducts += 1
     const status = computeProductStatus(

@@ -1,8 +1,8 @@
 /**
- * Seeds the internal taxonomy + canonical Units + Brands (idempotent) and
- * applies the APPROVED high-confidence supplier-category aliases.
+ * Seeds the taxonomy (from src/seed/catalog-tree.json) + canonical Units +
+ * Brands + registry attributes. Idempotent.
  * Run with:  pnpm seed  (env via the shared CLI bootstrap — src/scripts/cli)
- * Does NOT create categories from supplier names — only our business taxonomy.
+ * The tree is derived from the supplier export, never from free-text aliases.
  */
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -11,11 +11,15 @@ import { fileURLToPath } from 'node:url'
 import type { Payload } from 'payload'
 
 import type { Attribute, Brand, Category } from '../payload-types'
-import { TAXONOMY, type TaxNode } from '../seed/taxonomy'
 import { slugify } from '../services/import/normalizer'
 import { runCli } from './cli/bootstrap'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
+interface TaxNode {
+  title: string
+  children?: TaxNode[]
+}
+
 const LEVELS: Category['level'][] = ['section', 'category', 'subcategory', 'family']
 
 interface SeedAttribute {
@@ -78,16 +82,31 @@ async function seedBrands(payload: Payload): Promise<number> {
   return brands.length
 }
 
-async function seedNode(payload: Payload, node: TaxNode, level: number, parent: number | null): Promise<void> {
+async function seedNode(
+  payload: Payload,
+  node: TaxNode,
+  level: number,
+  parent: number | null,
+  displayOrder: number,
+  seen: Set<number>,
+): Promise<void> {
   const slug = slugify(node.title)
+  // Identity = slug + level + parent, so identical titles under different
+  // parents never merge (ADR-0019).
   const existing = await payload.find({
     collection: 'categories',
-    where: { and: [{ slug: { equals: slug } }, { level: { equals: LEVELS[level] } }] },
+    where: {
+      and: [
+        { slug: { equals: slug } },
+        { level: { equals: LEVELS[level] } },
+        parent == null ? { parent: { exists: false } } : { parent: { equals: parent } },
+      ],
+    },
     limit: 1,
     depth: 0,
     locale: 'ro',
   })
-  const data = { title: node.title, level: LEVELS[level], parent: parent ?? undefined }
+  const data = { title: node.title, level: LEVELS[level], parent: parent ?? undefined, displayOrder }
   let id: number
   if (existing.docs[0]) {
     id = existing.docs[0].id
@@ -101,48 +120,57 @@ async function seedNode(payload: Payload, node: TaxNode, level: number, parent: 
     })
     id = created.id
   }
-  for (const child of node.children ?? []) await seedNode(payload, child, level + 1, id)
+  seen.add(id)
+  let i = 0
+  for (const child of node.children ?? []) await seedNode(payload, child, level + 1, id, (i++ + 1) * 10, seen)
 }
 
-interface ApprovedAlias {
-  supplier: string
-  slug: string
+/**
+ * The taxonomy is generated from the supplier export (`pnpm taxonomy:build`)
+ * and committed as src/seed/catalog-tree.json. Order = order of the export.
+ */
+function loadTree(): TaxNode[] {
+  return JSON.parse(readFileSync(path.resolve(dirname, '../seed/catalog-tree.json'), 'utf8')) as TaxNode[]
 }
 
-/** Attaches approved high-confidence supplier categories as aliases on the
- * matching internal node. Medium/low confidence are left out (manual review). */
-async function applyApprovedAliases(payload: Payload): Promise<number> {
-  const aliases = JSON.parse(
-    readFileSync(path.resolve(dirname, '../seed/category-aliases.json'), 'utf8'),
-  ) as ApprovedAlias[]
-  const bySlug = new Map<string, string[]>()
-  for (const a of aliases) bySlug.set(a.slug, [...(bySlug.get(a.slug) ?? []), a.supplier])
-  let applied = 0
-  for (const [slug, suppliers] of bySlug) {
-    const found = await payload.find({
-      collection: 'categories',
-      where: { slug: { equals: slug } },
-      limit: 1,
-      depth: 0,
-      locale: 'ro',
-    })
-    const node = found.docs[0]
-    if (!node) continue
-    const merged = Array.from(new Set([...(node.aliases ?? []), ...suppliers]))
-    await payload.update({ collection: 'categories', id: node.id, data: { aliases: merged }, depth: 0, locale: 'ro' })
-    applied += suppliers.length
+/**
+ * `pnpm seed --prune`: removes nodes from an OLDER taxonomy that are not in the
+ * tree. A node is only deleted when it holds no products and has no children,
+ * so run it after `pnpm import:catalog` has re-pointed products. Stale nodes can
+ * otherwise shadow new ones that share a slug.
+ */
+async function pruneStaleNodes(payload: Payload, keep: Set<number>): Promise<number> {
+  let removed = 0
+  for (let pass = 0; pass < 6; pass++) {
+    const all = await payload.find({ collection: 'categories', limit: 5000, pagination: false, depth: 0 })
+    const parents = new Set(all.docs.map((c) => (typeof c.parent === 'number' ? c.parent : c.parent?.id)))
+    let changed = false
+    for (const c of all.docs) {
+      if (keep.has(c.id) || parents.has(c.id)) continue
+      const used = await payload.count({ collection: 'products', where: { category: { equals: c.id } } })
+      if (used.totalDocs > 0) continue
+      await payload.delete({ collection: 'categories', id: c.id })
+      removed++
+      changed = true
+    }
+    if (!changed) break
   }
-  return applied
+  return removed
 }
+
+const countNodes = (ns: TaxNode[]): number => ns.reduce((n, x) => n + 1 + countNodes(x.children ?? []), 0)
 
 void runCli('seed', async (payload) => {
   const units = await seedUnits(payload)
   const brands = await seedBrands(payload)
   const attributes = await seedAttributes(payload)
-  for (const section of TAXONOMY) await seedNode(payload, section, 0, null)
-  const aliasesApplied = await applyApprovedAliases(payload)
+  const tree = loadTree()
+  const seen = new Set<number>()
+  let order = 0
+  for (const section of tree) await seedNode(payload, section, 0, null, (order++ + 1) * 10, seen)
+  const pruned = process.argv.includes('--prune') ? await pruneStaleNodes(payload, seen) : 0
   const cats = await payload.count({ collection: 'categories' })
   payload.logger.info(
-    `Seed complete: ${units} units, ${brands} brands, ${attributes} registry attributes, ${cats.totalDocs} taxonomy nodes, ${aliasesApplied} approved category aliases applied.`,
+    `Seed complete: ${units} units, ${brands} brands, ${attributes} registry attributes, ${cats.totalDocs} taxonomy nodes (tree has ${countNodes(tree)})${pruned ? `; pruned ${pruned} stale node(s)` : ''}.`,
   )
 })

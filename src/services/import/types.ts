@@ -24,6 +24,8 @@ export interface CanonicalProduct {
   legacyKey: string
   title: string
   categorySource: string | null
+  /** Taxonomy path from the source: [Categorie, Subcategorie nivel 1, nivel 2] (trimmed, no blanks). */
+  categoryPath: string[]
   brandSource: string | null
   unitSource: string | null
   countryOfOrigin: string | null

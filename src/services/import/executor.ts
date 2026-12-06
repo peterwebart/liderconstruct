@@ -3,6 +3,7 @@ import type { Payload } from 'payload'
 import type { Product, Variation } from '../../payload-types'
 import { applySeoDefaults, computeProductStatus, defaultRulesConfig, type RulesConfig } from '../rules'
 import type { MatchResult } from './matcher'
+import { resolveCategoryByPath } from './categoryPath'
 import { aliasKey, slugify } from './normalizer'
 import type { ChangePlan } from './planner'
 import type { CanonicalProduct, CanonicalVariation } from './types'
@@ -67,7 +68,10 @@ function productData(
   config: RulesConfig,
 ): ProductWrite {
   const brandId = p.brandSource ? r.brands.get(aliasKey(p.brandSource)) : undefined
-  const categoryId = p.categorySource ? r.categories.get(aliasKey(p.categorySource)) : undefined
+  // Path first (exact tree), then the legacy alias map for exports without a tree.
+  const categoryId =
+    resolveCategoryByPath(p.categoryPath, r.categories)?.id ??
+    (p.categorySource ? r.categories.get(aliasKey(p.categorySource)) : undefined)
   const unitId = p.unitSource ? r.units.get(aliasKey(p.unitSource)) : undefined
 
   const status = computeProductStatus(
@@ -84,6 +88,7 @@ function productData(
         p.title,
         p.brandSource,
         p.categorySource,
+        ...p.categoryPath,
         p.legacyKey,
         p.applicationRo,
         p.applicationRu,

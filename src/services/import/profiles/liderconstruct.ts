@@ -26,6 +26,8 @@ export interface MapResult {
 const PRODUCT_CORE = new Set([
   'Denumire',
   'Categorie',
+  'Subategorie nivel 1',
+  'Subategorie nivel 2',
   'Variații',
   'Brand',
   'Unitate masura',
@@ -35,6 +37,8 @@ const PRODUCT_CORE = new Set([
 ])
 const VARIATION_TYPE_MAP: Record<string, string> = {
   Foaia: 'sheet',
+  // 2026 export merged the kg/litre columns into a single "Ambalare" column.
+  Ambalare: 'packaging',
   'Ambalare kg': 'packaging_kg',
   'Ambalare Litri': 'packaging_litres',
   Grosime: 'thickness',
@@ -46,6 +50,22 @@ const VARIATION_TYPE_MAP: Record<string, string> = {
   Ochiul: 'eyelet',
   Culoare: 'colour',
   Cantitate: 'quantity',
+}
+
+/**
+ * Source taxonomy path. A level that merely repeats its parent
+ * ("Materiale hidroizolante" > "Materiale hidroizolante") adds no information
+ * and would collide on slug, so it is dropped — the product sits on the parent.
+ */
+export function buildCategoryPath(...levels: (string | null)[]): string[] {
+  const out: string[] = []
+  for (const raw of levels) {
+    const v = raw?.trim()
+    if (!v) continue
+    if (out.length > 0 && out[out.length - 1].toLowerCase() === v.toLowerCase()) continue
+    out.push(v)
+  }
+  return out
 }
 
 const baseSku = (sku: string): string => sku.replace(/\/\d+$/, '')
@@ -98,6 +118,7 @@ function collapseByLegacyKey(products: CanonicalProduct[]): {
     }
     existing.brandSource = existing.brandSource ?? p.brandSource
     existing.categorySource = existing.categorySource ?? p.categorySource
+    if (existing.categoryPath.length === 0) existing.categoryPath = p.categoryPath
     existing.unitSource = existing.unitSource ?? p.unitSource
     existing.countryOfOrigin = existing.countryOfOrigin ?? p.countryOfOrigin
     existing.applicationRo = existing.applicationRo ?? p.applicationRo
@@ -210,6 +231,11 @@ export function mapLiderConstruct(sheets: SheetData[]): MapResult {
 
     const brandSource = normalizeText(row['Brand'])
     const categorySource = normalizeText(row['Categorie'])
+    const categoryPath = buildCategoryPath(
+      categorySource,
+      normalizeText(row['Subategorie nivel 1']),
+      normalizeText(row['Subategorie nivel 2']),
+    )
     const reviewNotes: string[] = []
     if (!brandSource) reviewNotes.push('missing brand')
     if (!unitSource) reviewNotes.push('missing unit')
@@ -220,6 +246,7 @@ export function mapLiderConstruct(sheets: SheetData[]): MapResult {
       legacyKey,
       title,
       categorySource,
+      categoryPath,
       brandSource,
       unitSource,
       countryOfOrigin: normalizeText(row['Tara de origine']),

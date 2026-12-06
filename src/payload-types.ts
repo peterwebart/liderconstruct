@@ -545,6 +545,7 @@ export interface Variation {
           | 'area'
           | 'colour'
           | 'quantity'
+          | 'packaging'
           | 'packaging_kg'
           | 'packaging_litres'
           | 'sheet'

@@ -1,0 +1,544 @@
+[
+  {
+    "title": "Gips-carton și accesorii",
+    "count": 67,
+    "children": [
+      {
+        "title": "Gips-carton",
+        "count": 15
+      },
+      {
+        "title": "Profile",
+        "count": 27
+      },
+      {
+        "title": "Accesorii pentru profile",
+        "count": 10
+      },
+      {
+        "title": "Adezivi pentru gips-carton",
+        "count": 2
+      },
+      {
+        "title": "Chit rosturi gips-carton",
+        "count": 2
+      },
+      {
+        "title": "Bandă gips-carton",
+        "count": 9
+      },
+      {
+        "title": "Tapet fibră de sticlă",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "title": "Materiale termoizolante și hidroizolante",
+    "count": 122,
+    "children": [
+      {
+        "title": "Materiale termoizolante",
+        "count": 41,
+        "children": [
+          {
+            "title": "Vată minerală",
+            "count": 23
+          },
+          {
+            "title": "Polistiren expandat",
+            "count": 15
+          },
+          {
+            "title": "Polistiren extrudat",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "Materiale hidroizolante",
+        "count": 47,
+        "children": [
+          {
+            "title": "Mastic bituminos",
+            "count": 8
+          },
+          {
+            "title": "Membrane bituminoase",
+            "count": 12
+          },
+          {
+            "title": "Membrană pentru fundament",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "title": "Pelicule, membrane, accesorii acoperiș",
+        "count": 27
+      },
+      {
+        "title": "Plasă din fibră de sticlă",
+        "count": 5
+      },
+      {
+        "title": "Dibluri pentru termoizolare",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "title": "Amestecuri uscate, adezivi, mortare",
+    "count": 148,
+    "children": [
+      {
+        "title": "Amescuri uscate",
+        "count": 18
+      },
+      {
+        "title": "Adezivi pentru teracotă",
+        "count": 37
+      },
+      {
+        "title": "Adezivi pentru termoizolare",
+        "count": 24
+      },
+      {
+        "title": "Chituri pentru rosturi",
+        "count": 43
+      },
+      {
+        "title": "Șape autonivelante",
+        "count": 13
+      },
+      {
+        "title": "Mortare pe bază de ciment",
+        "count": 13
+      }
+    ]
+  },
+  {
+    "title": "Vopsele, grunduri, gleturi",
+    "count": 256,
+    "children": [
+      {
+        "title": "Vopsele și lacuri",
+        "count": 184,
+        "children": [
+          {
+            "title": "Vopsea interior",
+            "count": 41
+          },
+          {
+            "title": "Vopsea exterior",
+            "count": 26
+          },
+          {
+            "title": "Coler",
+            "count": 23
+          },
+          {
+            "title": "Emailuri",
+            "count": 42
+          },
+          {
+            "title": "Lacuri",
+            "count": 37
+          },
+          {
+            "title": "Protecția lemnului",
+            "count": 15
+          }
+        ]
+      },
+      {
+        "title": "Grunduri",
+        "count": 43
+      },
+      {
+        "title": "Gleturi",
+        "count": 29
+      }
+    ]
+  },
+  {
+    "title": "Adezivi polimerici",
+    "count": 15
+  },
+  {
+    "title": "Materiale decorative",
+    "count": 127,
+    "children": [
+      {
+        "title": "Tencuială decorativă (tinc)",
+        "count": 35
+      },
+      {
+        "title": "Tencuială mozaicată",
+        "count": 86
+      },
+      {
+        "title": "Vopsea decorativă",
+        "count": 1
+      },
+      {
+        "title": "Pigmenți",
+        "count": 5
+      }
+    ]
+  },
+  {
+    "title": "Corniere și leațuri",
+    "count": 22
+  },
+  {
+    "title": "Silicoane și spume de montaj",
+    "count": 37
+  },
+  {
+    "title": "Aditivi și produse chimice pentru beton",
+    "count": 17
+  },
+  {
+    "title": "Baghete",
+    "count": 52,
+    "children": [
+      {
+        "title": "Baghete fără ornament",
+        "count": 33
+      },
+      {
+        "title": "Baghete cu ornament",
+        "count": 19
+      }
+    ]
+  },
+  {
+    "title": "Lambriu",
+    "count": 32,
+    "children": [
+      {
+        "title": "Lambriu din plastic",
+        "count": 22
+      },
+      {
+        "title": "Lambriu din lemn",
+        "count": 10
+      }
+    ]
+  },
+  {
+    "title": "Uși",
+    "count": 764,
+    "children": [
+      {
+        "title": "Uși metalice",
+        "count": 95
+      },
+      {
+        "title": "Uși de interior",
+        "count": 525
+      },
+      {
+        "title": "Mânere și rozete",
+        "count": 74
+      },
+      {
+        "title": "Lacăte și accesorii",
+        "count": 55
+      },
+      {
+        "title": "Balamale",
+        "count": 10
+      },
+      {
+        "title": "Element de stopare ușă",
+        "count": 3
+      },
+      {
+        "title": "Sisteme pentru uși glisante",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "title": "Alte produse",
+    "count": 29
+  },
+  {
+    "title": "Cuie, dibluri, șuruburi",
+    "count": 107,
+    "children": [
+      {
+        "title": "Cuie",
+        "count": 12
+      },
+      {
+        "title": "Șuruburi",
+        "count": 11
+      },
+      {
+        "title": "Diblu din polipriopilenă",
+        "count": 6
+      },
+      {
+        "title": "Dibluri cu șurub",
+        "count": 7
+      },
+      {
+        "title": "Diblu cu șurub cap hexagonal",
+        "count": 5
+      },
+      {
+        "title": "Diblu cu șurub pentru schelă",
+        "count": 1
+      },
+      {
+        "title": "Ancore",
+        "count": 13
+      },
+      {
+        "title": "Buloane",
+        "count": 21
+      },
+      {
+        "title": "Piulițe",
+        "count": 14
+      },
+      {
+        "title": "Șaibe",
+        "count": 13
+      },
+      {
+        "title": "Nituri din aluminiu",
+        "count": 4
+      }
+    ]
+  },
+  {
+    "title": "Scule și unelte",
+    "count": 131,
+    "children": [
+      {
+        "title": "Scule pentru zugrăvit",
+        "count": 30,
+        "children": [
+          {
+            "title": "Spacluri, driști, mistrii",
+            "count": 11
+          },
+          {
+            "title": "Rulouri",
+            "count": 5
+          },
+          {
+            "title": "Perii",
+            "count": 3
+          },
+          {
+            "title": "Vase pentru zugrăvit",
+            "count": 5
+          },
+          {
+            "title": "Accesorii pentru zugrăvit",
+            "count": 6
+          }
+        ]
+      },
+      {
+        "title": "Scule manuale",
+        "count": 61,
+        "children": [
+          {
+            "title": "Scule de tăiat",
+            "count": 17
+          },
+          {
+            "title": "Șurubelnițe",
+            "count": 3
+          },
+          {
+            "title": "Ciocane, topoare",
+            "count": 9
+          },
+          {
+            "title": "Clește",
+            "count": 10
+          },
+          {
+            "title": "Scule de măsurare",
+            "count": 8
+          },
+          {
+            "title": "Pistoale pentru montare",
+            "count": 3
+          },
+          {
+            "title": "Chei, tubulare",
+            "count": 6
+          },
+          {
+            "title": "Capsatoare",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "title": "Materiale consumabile",
+        "count": 38,
+        "children": [
+          {
+            "title": "Lame, pânze",
+            "count": 3
+          },
+          {
+            "title": "Discuri pentru tăiat",
+            "count": 3
+          },
+          {
+            "title": "Burghii",
+            "count": 21
+          },
+          {
+            "title": "Bituri",
+            "count": 6
+          },
+          {
+            "title": "Electrolizi",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "title": "Mănuși de lucru",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "title": "Scări",
+    "count": 1
+  },
+  {
+    "title": "Materiale lemnoase și metalice",
+    "count": 27,
+    "children": [
+      {
+        "title": "Materiale lemnoase",
+        "count": 16
+      },
+      {
+        "title": "Articole din metal",
+        "count": 11
+      }
+    ]
+  },
+  {
+    "title": "Sistem pluvial din plastic",
+    "count": 108,
+    "children": [
+      {
+        "title": "Marley",
+        "count": 108,
+        "children": [
+          {
+            "title": "Jgheab d100 Burlan d75 Alb",
+            "count": 20
+          },
+          {
+            "title": "Jgheab d100 Burlan d75 Brun",
+            "count": 20
+          },
+          {
+            "title": "Jgheab d125 Burlan d105 Alb",
+            "count": 20
+          },
+          {
+            "title": "Jgheab d125 Burlan d105 Brun",
+            "count": 20
+          },
+          {
+            "title": "Jgheab d125 Burlan d105 Antracit",
+            "count": 20
+          },
+          {
+            "title": "Accesorii",
+            "count": 8
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Recuperatoare de aer",
+    "count": 4
+  },
+  {
+    "title": "Tavane casetate Armstrong",
+    "count": 17
+  },
+  {
+    "title": "Jaluzele",
+    "count": 23
+  },
+  {
+    "title": "Pardoseli",
+    "count": 201,
+    "children": [
+      {
+        "title": "Laminat",
+        "count": 67
+      },
+      {
+        "title": "Pardoseli din vinil SPS",
+        "count": 28
+      },
+      {
+        "title": "Substraturi pentru laminat",
+        "count": 6
+      },
+      {
+        "title": "Plinte",
+        "count": 49
+      },
+      {
+        "title": "Profile pentru îmbinare",
+        "count": 51
+      }
+    ]
+  },
+  {
+    "title": "Materiale pentru zidărie și construcții",
+    "count": 25,
+    "children": [
+      {
+        "title": "Ciment",
+        "count": 3
+      },
+      {
+        "title": "Nisip în saci",
+        "count": 3
+      },
+      {
+        "title": "Pietriș în saci",
+        "count": 1
+      },
+      {
+        "title": "Cheramzit",
+        "count": 1
+      },
+      {
+        "title": "Caramidă",
+        "count": 6
+      },
+      {
+        "title": "Blocuri BCA",
+        "count": 9
+      },
+      {
+        "title": "Blocuri de gips",
+        "count": 2
+      }
+    ]
+  }
+]

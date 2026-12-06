@@ -7,7 +7,8 @@ import { getSearchService } from '@/services/search'
 import { CARD_VARIATION_LIMIT } from '@/services/search/PostgresSearchService'
 import type { FacetsResult, SearchQuery } from '@/services/search/types'
 
-import type { ProductCardData } from './catalog-types'
+import type { GalleryImage, ProductCardData } from './catalog-types'
+import { loadMediaUrls, relId } from './media'
 import type { FilterState } from './filter-params'
 
 /**
@@ -205,7 +206,7 @@ const loadProductCards = async (ids: number[], locale: 'ro' | 'ru'): Promise<Pro
         pagination: false,
         depth: 0,
         locale,
-        select: { title: true, slug: true, brand: true, unit: true, legacyKey: true },
+        select: { title: true, slug: true, brand: true, unit: true, legacyKey: true, primaryImage: true },
       }),
       payload.find({ collection: 'units', limit: 50, pagination: false, depth: 0 }),
       payload.find({ collection: 'brands', limit: 300, pagination: false, depth: 0 }),
@@ -261,6 +262,7 @@ const loadProductCards = async (ids: number[], locale: 'ro' | 'ru'): Promise<Pro
     const unitSymbol = new Map(units.docs.map((u) => [u.id, u.symbol || u.label || u.code]))
     const brandById = new Map(brands.docs.map((b) => [b.id, b]))
     const byId = new Map(prods.docs.map((p) => [p.id, p]))
+    const media = await loadMediaUrls(payload, prods.docs.map((p) => relId(p.primaryImage)), locale)
 
     return ids.flatMap((id): ProductCardData[] => {
       const p = byId.get(id)
@@ -280,7 +282,7 @@ const loadProductCards = async (ids: number[], locale: 'ro' | 'ru'): Promise<Pro
           priceOnRequest: a.priceMin == null,
           stockStatus: a.stock,
           unit: uid != null ? (unitSymbol.get(uid) ?? null) : null,
-          imageUrl: null,
+          imageUrl: media.get(relId(p.primaryImage) ?? -1)?.card ?? null,
           variationCount: a.count,
           variations: [...a.list]
             .sort(
@@ -340,6 +342,8 @@ export interface ProductPageData {
   faqs: { question: string; answer: string }[]
   rails: { title: string; ids: number[] }[]
   seo: { metaTitle?: string | null; metaDescription?: string | null }
+  /** Main image first, then gallery (empty when the product has none). */
+  images: GalleryImage[]
 }
 
 const relationIds = (value: Product[keyof Product]): number[] =>
@@ -391,6 +395,17 @@ const loadProductPageData = async (slug: string, locale: 'ro' | 'ru'): Promise<P
     const unitDoc = uid != null ? units.docs.find((u) => u.id === uid) : undefined
     const mid = typeof doc.manufacturer === 'number' ? doc.manufacturer : doc.manufacturer?.id
     const manufacturerDoc = mid != null ? manufacturers.docs.find((m) => m.id === mid) : undefined
+
+    const imageIds = [relId(doc.primaryImage), ...(doc.gallery ?? []).map((g) => relId(g))]
+    const mediaById = await loadMediaUrls(payload, imageIds, locale)
+    const images: GalleryImage[] = []
+    const seenImages = new Set<number>()
+    for (const mid of imageIds) {
+      if (mid == null || seenImages.has(mid)) continue
+      seenImages.add(mid)
+      const m = mediaById.get(mid)
+      if (m) images.push({ url: m.feature, alt: m.alt ?? doc.title ?? null })
+    }
 
     const byId = new Map(categories.docs.map((c) => [c.id, c]))
     const cid = typeof doc.category === 'number' ? doc.category : doc.category?.id
@@ -447,6 +462,7 @@ const loadProductPageData = async (slug: string, locale: 'ro' | 'ru'): Promise<P
         (r) => r.ids.length > 0,
       ),
       seo: { metaTitle: doc.seo?.metaTitle, metaDescription: doc.seo?.metaDescription },
+      images,
     }
   } catch {
     return null

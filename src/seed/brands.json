@@ -539,5 +539,59 @@
     "aliases": [
       "Ytong"
     ]
+  },
+  {
+    "name": "Sweetondale",
+    "slug": "sweetondale",
+    "status": "active",
+    "source": "import:liderconstruct-2026-12",
+    "aliases": [
+      "Sweetondale"
+    ]
+  },
+  {
+    "name": "Bau Construct",
+    "slug": "bau-construct",
+    "status": "active",
+    "source": "import:liderconstruct-2026-12",
+    "aliases": [
+      "Bau Construct"
+    ]
+  },
+  {
+    "name": "Profmet",
+    "slug": "profmet",
+    "status": "active",
+    "source": "import:liderconstruct-2026-12",
+    "aliases": [
+      "Profmet"
+    ]
+  },
+  {
+    "name": "Eurofix",
+    "slug": "eurofix",
+    "status": "active",
+    "source": "import:liderconstruct-2026-12",
+    "aliases": [
+      "Eurofix"
+    ]
+  },
+  {
+    "name": "Weber",
+    "slug": "weber",
+    "status": "active",
+    "source": "import:liderconstruct-2026-12",
+    "aliases": [
+      "Weber"
+    ]
+  },
+  {
+    "name": "Rawlplug",
+    "slug": "rawlplug",
+    "status": "active",
+    "source": "import:liderconstruct-2026-12",
+    "aliases": [
+      "Rawlplug"
+    ]
   }
 ]

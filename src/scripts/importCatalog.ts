@@ -9,6 +9,7 @@ import type { Payload } from 'payload'
 
 import { runImport } from '../services/import'
 import type { Resolvers } from '../services/import/executor'
+import { categoryPathKey } from '../services/import/categoryPath'
 import { aliasKey } from '../services/import/normalizer'
 import { runCli } from './cli/bootstrap'
 
@@ -27,7 +28,7 @@ async function buildResolvers(payload: Payload): Promise<Resolvers> {
   const [brands, units, categories] = await Promise.all([
     payload.find({ collection: 'brands', limit: 5000, pagination: false, depth: 0 }),
     payload.find({ collection: 'units', limit: 200, pagination: false, depth: 0 }),
-    payload.find({ collection: 'categories', limit: 5000, pagination: false, depth: 0 }),
+    payload.find({ collection: 'categories', limit: 5000, pagination: false, depth: 0, locale: 'ro' }),
   ])
   const r: Resolvers = { brands: new Map(), units: new Map(), categories: new Map() }
   for (const b of brands.docs) {
@@ -38,7 +39,20 @@ async function buildResolvers(payload: Payload): Promise<Resolvers> {
     if (u.code) r.units.set(aliasKey(u.code), u.id)
     for (const a of u.aliases ?? []) r.units.set(aliasKey(a), u.id)
   }
-  // Category aliases are populated only after the mapping proposal is approved.
+  // Exact tree: every node is addressable by its title path (root-first).
+  const byId = new Map(categories.docs.map((c) => [c.id, c]))
+  const titlePath = (id: number): string[] => {
+    const chain: string[] = []
+    let cur = byId.get(id)
+    for (let i = 0; cur && i < 6; i++) {
+      chain.unshift(cur.title)
+      const pid = typeof cur.parent === 'number' ? cur.parent : cur.parent?.id
+      cur = pid != null ? byId.get(pid) : undefined
+    }
+    return chain
+  }
+  for (const c of categories.docs) r.categories.set(categoryPathKey(titlePath(c.id)), c.id)
+  // Legacy alias fallback (kept for exports that carry no tree).
   for (const c of categories.docs) for (const a of c.aliases ?? []) r.categories.set(aliasKey(a), c.id)
   return r
 }

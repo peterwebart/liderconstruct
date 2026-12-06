@@ -61,6 +61,7 @@ export const VARIATION_ATTRIBUTE_TYPES = [
   { label: 'Suprafață (m²)', value: 'area' },
   { label: 'Culoare', value: 'colour' },
   { label: 'Cantitate', value: 'quantity' },
+  { label: 'Ambalare', value: 'packaging' },
   { label: 'Ambalare (kg)', value: 'packaging_kg' },
   { label: 'Ambalare (litri)', value: 'packaging_litres' },
   { label: 'Foaie', value: 'sheet' },
